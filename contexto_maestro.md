@@ -30,7 +30,14 @@ proyectoPlayerStalker/
     |   |-- models.py              # Perfil Steam guardado por usuario
     |   |-- serializers.py         # Entrada y salida JSON
     |   |-- views.py               # Endpoints y cache
-    |   |-- urls.py
+    |   |-- urls.py                # Rutas API
+    |   |-- templates/
+    |   |   `-- profiles/
+    |   |       `-- index.html     # Interfaz web en /
+    |   |-- static/
+    |   |   `-- profiles/
+    |   |       |-- css/app.css    # Tema responsive verde oscuro
+    |   |       `-- js/app.js      # Busqueda y render de respuestas API
     |   |-- exceptions.py          # Errores HTTP estandarizados
     |   |-- services/
     |   |   |-- playerdb.py        # Normalizacion y resolucion de identidad
@@ -39,6 +46,8 @@ proyectoPlayerStalker/
     |   `-- tests/
     `-- proyects/                  # CRUD anterior, desactivado; no esta en INSTALLED_APPS
 ```
+
+La raiz del repositorio contiene `.gitignore` y `README.md`; la raiz Django y de Render es `playerstalker/`.
 
 ## Arquitectura y flujo
 
@@ -63,10 +72,19 @@ Cuando `GetOwnedGames` devuelve `response` vacio o sin `games` ni `game_count`, 
 
 Los detalles se cachean con `steam_details_{steam64id}` durante 10 minutos por defecto. Los fallos externos no se cachean. `LocMemCache` es local al proceso y no se comparte entre instancias; Redis queda fuera del alcance inicial.
 
+### Interfaz web
+
+`GET /` entrega `profiles/templates/profiles/index.html`. Sus estilos y logica se sirven desde `profiles/static/profiles/css/app.css` y `profiles/static/profiles/js/app.js`; Django usa archivos estaticos sin hash en desarrollo y WhiteNoise/manifest despues de ejecutar `collectstatic` en produccion.
+
+La interfaz usa HTML semantico, CSS responsive y JavaScript nativo, sin framework de frontend ni dependencias adicionales. Su tema oscuro con acentos verdes es propio de PlayerStalker y no replica assets ni composicion de Steam. Incluye soporte de teclado, foco visible, mensajes accesibles, animaciones sutiles y respeto a `prefers-reduced-motion`.
+
+El formulario llama al endpoint basico y presenta nombre, avatar, identificadores, visibilidad y URL de Steam. El panel de estadisticas permanece sin solicitar hasta que se pulsa **Cargar estadísticas**; entonces consume el endpoint de detalles existente en el mismo origen. Los datos de respuesta se escriben como texto en el DOM, y nunca se envia la clave de Steam al navegador.
+
 ## Endpoints
 
 | Metodo y ruta | Acceso | Funcion |
 |---|---|---|
+| `GET /` | Publico | Interfaz web de busqueda y exploracion |
 | `GET /api/steam/profile/{query}/` | Publico | Resuelve una entrada y devuelve el perfil basico |
 | `GET /api/steam/profile/{steam64id}/details/` | Publico | Devuelve estadisticas; llama a Steam solo bajo demanda |
 | `POST /api/auth/register/` | Publico | Crea una cuenta con username y password |
@@ -157,7 +175,7 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-Abre `http://127.0.0.1:8000/api/docs/`. La documentacion Swagger, registro, autenticacion y operaciones con perfiles guardados funcionan sin una Steam API key. La ruta de detalles requiere una clave valida en `.env`.
+Abre `http://127.0.0.1:8000/` para la interfaz o `http://127.0.0.1:8000/api/docs/` para Swagger. La busqueda web necesita acceso a PlayerDB; el detalle requiere una Steam API key valida en `.env`. Registro, autenticacion y operaciones con perfiles guardados no necesitan una Steam API key.
 
 Validaciones automaticas:
 
@@ -187,6 +205,8 @@ Las pruebas mockean las peticiones externas, por lo que no requieren credenciale
 ## Seguridad y limites conocidos
 
 - Los endpoints de busqueda y detalle son publicos; considerar throttling y/o autenticacion adicional antes de una exposicion de alto trafico.
+- El frontend solo consume la API del mismo origen y no conoce ninguna clave externa; los textos de PlayerDB/Steam se agregan al DOM mediante `textContent`.
+- `.env.example` solo debe contener nombres de variables y placeholders. Mantener las credenciales locales en `.env`, que esta excluido de Git.
 - El cache local protege llamadas repetidas dentro de un mismo proceso, pero se vacia al reiniciar y no se comparte entre workers.
 - Una biblioteca privada de juegos no impide devolver nivel, sanciones o actividad reciente si Steam publica esos datos.
 - `proyects/` conserva el codigo CRUD anterior, pero no se carga como aplicacion ni tiene rutas activas.
