@@ -18,7 +18,7 @@ proyectoPlayerStalker/
     |-- requirements.txt
     |-- .env.example
     |-- build.sh
-    |-- contexto_maestro.md
+    |-- CONTEXTO_MAESTRO.md
     |-- GUIA_DESPLIEGUE_RENDER.md
     |-- db.sqlite3                 # Base local; ignorada por Git
     |-- playerstalker/
@@ -44,7 +44,6 @@ proyectoPlayerStalker/
     |   |   `-- steam_api.py       # Consultas concurrentes de Valve
     |   |-- migrations/
     |   `-- tests/
-    `-- proyects/                  # CRUD anterior, desactivado; no esta en INSTALLED_APPS
 ```
 
 La raiz del repositorio contiene `.gitignore` y `README.md`; la raiz Django y de Render es `playerstalker/`.
@@ -209,5 +208,4 @@ Las pruebas mockean las peticiones externas, por lo que no requieren credenciale
 - `.env.example` solo debe contener nombres de variables y placeholders. Mantener las credenciales locales en `.env`, que esta excluido de Git.
 - El cache local protege llamadas repetidas dentro de un mismo proceso, pero se vacia al reiniciar y no se comparte entre workers.
 - Una biblioteca privada de juegos no impide devolver nivel, sanciones o actividad reciente si Steam publica esos datos.
-- `proyects/` conserva el codigo CRUD anterior, pero no se carga como aplicacion ni tiene rutas activas.
 - Si la `SECRET_KEY` anterior fue publicada o compartida, reemplazarla; el codigo actual ya la lee desde entorno.

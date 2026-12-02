@@ -71,7 +71,7 @@ Las pruebas mockean las llamadas externas y no necesitan una API key real.
 
 ## Despliegue y documentacion
 
-- [Contexto maestro: arquitectura, estructura y uso](contexto_maestro.md)
+- [Contexto maestro: arquitectura, estructura y uso](CONTEXTO_MAESTRO.md)
 - [Guia paso a paso para desplegar en Render](GUIA_DESPLIEGUE_RENDER.md)
 
 Render utiliza `build.sh` para instalar dependencias, recopilar archivos estaticos y aplicar migraciones. Configura los secretos directamente en las variables de entorno del servicio.
