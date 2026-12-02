@@ -2,6 +2,8 @@
 
 Aplicacion web y API REST para buscar perfiles de Steam y consultar sus estadisticas bajo demanda. La interfaz usa Django Templates, CSS responsive y JavaScript nativo; no requiere un framework frontend adicional.
 
+[Visita la demostración en Render haciendo click aquí](https://playerstalker.onrender.com)
+
 ## Funcionalidades
 
 - Busqueda por URL de Steam, vanity name, SteamID2, SteamID3 o SteamID64.
